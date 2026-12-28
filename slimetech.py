@@ -8,6 +8,8 @@ Here every connection (source -> destination:port) is a tube:
 """
 import argparse
 import csv
+import math
+import sys
 from collections import defaultdict
 
 DECAY = 0.3        # how quickly tubes adapt (0 = never, 1 = instantly)
@@ -15,6 +17,7 @@ SURGE = 5.0        # alert when traffic is this many times the tube thickness
 FANOUT = 10        # this many new tubes from one host looks like a scan
 MIN_BYTES = 1000   # tubes thinner than this never raise a surge alert
 PRUNE = 1.0        # tubes thinner than this are removed
+MAX_SILENCE = 100  # after this many empty windows every tube has faded away
 
 
 class SlimeNetwork:
@@ -67,13 +70,25 @@ def load_windows(path, seconds):
     """Group CSV rows (time,src,dst,port,bytes) into fixed time windows."""
     windows = defaultdict(lambda: defaultdict(int))
     with open(path, newline="") as f:
-        for row in csv.DictReader(f):
-            key = (row["src"], row["dst"], int(row["port"]))
-            windows[int(float(row["time"]) // seconds)][key] += int(row["bytes"])
-    if not windows:
-        return
-    for i in range(min(windows), max(windows) + 1):
-        yield i, windows.get(i, {})
+        reader = csv.DictReader(f)
+        missing = {"time", "src", "dst", "port", "bytes"} - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"missing column(s): {', '.join(sorted(missing))}")
+        for row in reader:
+            try:
+                time, port, size = float(row["time"]), int(row["port"]), int(row["bytes"])
+                if not math.isfinite(time) or not 0 <= port <= 65535 or size < 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise ValueError(f"line {reader.line_num} has an invalid time, port or size") from None
+            windows[int(time // seconds)][row["src"], row["dst"], port] += size
+    previous = None
+    for i in sorted(windows):
+        if previous is not None:
+            for silent in range(previous + 1, min(i, previous + 1 + MAX_SILENCE)):
+                yield silent, {}
+        yield i, windows[i]
+        previous = i
 
 
 def main():
@@ -82,7 +97,15 @@ def main():
     p.add_argument("--window", type=int, default=60, help="window in seconds")
     p.add_argument("--learn", type=int, default=5, help="windows used for learning")
     args = p.parse_args()
+    if args.window < 1 or args.learn < 1:
+        p.error("--window and --learn must be at least 1")
+    try:
+        run(args)
+    except (OSError, ValueError) as error:
+        sys.exit(f"Error: {error}")
 
+
+def run(args):
     net = SlimeNetwork(args.learn)
     total = 0
     for i, flows in load_windows(args.csv, args.window):

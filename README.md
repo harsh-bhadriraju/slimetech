@@ -101,6 +101,10 @@ flowchart LR
 python -m unittest
 ```
 
+## Interview preparation
+
+A beginner-friendly explanation of the code is in [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md).
+
 ## Ethical and legal notice
 
 For education and defense only. Analyze only logs, links and data that you own or have permission to use.
