@@ -1,2 +1,67 @@
-# slimetech
-Slime-mold-inspired network traffic monitor (Python prototype)
+# Slimetech
+
+A small network traffic monitor inspired by slime mold.
+
+Slime mold thickens the tubes that carry food and lets unused tubes shrink.
+Slimetech treats every network connection the same way: regular traffic keeps a
+tube thick, unused tubes fade, and traffic that does not fit raises an alert.
+
+## Run it
+
+Needs Python 3.8 or newer. Nothing else to install.
+
+```
+python slimetech.py sample_data/office.csv
+```
+
+Output on the included sample, which is simulated traffic with three planted events:
+
+```
+[window 7] NEW   10.0.0.12 -> 203.0.113.50:4444 was never seen before or has faded away
+[window 9] SCAN  10.0.0.13 opened 25 new connections in one window
+[window 11] SURGE 10.0.0.11 -> 10.0.0.2:443 sent 908843 bytes, usual is about 10083
+
+3 alert(s). Thickest tubes:
+  10.0.0.11 -> 10.0.0.2:443             22182 bytes/window
+  10.0.0.12 -> 10.0.0.2:443              9829 bytes/window
+  10.0.0.13 -> 10.0.0.2:443              9277 bytes/window
+  10.0.0.11 -> 10.0.0.3:53                331 bytes/window
+  10.0.0.12 -> 10.0.0.3:53                324 bytes/window
+```
+
+## What it detects
+
+| Alert | Meaning |
+|---|---|
+| NEW | A connection not seen before, or one that had faded away |
+| SCAN | One host opened 10 or more new connections in one window |
+| SURGE | A connection carried over 5 times its usual traffic |
+
+## How it works
+
+1. Traffic is grouped into 60-second windows.
+2. The first 5 windows are used only for learning.
+3. Each tube's thickness is then updated: `new = 0.7 * old + 0.3 * traffic`.
+   This is an exponential moving average, a standard way to model "normal".
+
+Input is a CSV file with the columns `time,src,dst,port,bytes`.
+
+## Limitations
+
+- Prototype, tested only on simulated data. Not ready to protect a real network.
+- Reads CSV files, not live traffic.
+- An attack during the learning phase is learned as normal.
+- Slow attacks that grow gradually can avoid the SURGE alert.
+- New but harmless connections also raise alerts.
+
+## Next steps
+
+- [ ] Convert Wireshark captures into the CSV format
+- [ ] Test on a public intrusion detection dataset and measure false alarms
+- [ ] Draw the network as a graph
+
+## Tests
+
+```
+python -m unittest
+```
