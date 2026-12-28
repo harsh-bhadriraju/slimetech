@@ -1,5 +1,7 @@
 # Slimetech
 
+![CI](https://github.com/harsh-bhadriraju/slimetech/actions/workflows/ci.yml/badge.svg)
+
 A small network traffic monitor inspired by slime mold.
 
 Slime mold thickens the tubes that carry food and lets unused tubes shrink.
@@ -50,6 +52,35 @@ Input is a CSV file with the columns `time,src,dst,port,bytes`.
 
 The live demo (`slimetech.js`) uses the same rules in the browser, so files you open are not uploaded.
 
+**Category:** Threat Detection
+
+## Problem
+
+Small companies rarely have tools or staff to notice unusual connections on their network.
+
+## Key features
+
+- Learns normal connections by itself
+- Finds new connections, scans and surges
+- Shows the network as living tubes in the browser
+
+## Technologies
+
+Python standard library, plus JavaScript for the live demo.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[CSV traffic log] --> B[60-second windows]
+  B --> C[Tubes grow or fade]
+  C --> D[NEW, SCAN and SURGE alerts]
+```
+
+## Screenshot
+
+![Slimetech during a port scan](screenshots/demo.png)
+
 ## Limitations
 
 - Prototype, tested only on simulated data. Not ready to protect a real network.
@@ -69,3 +100,11 @@ The live demo (`slimetech.js`) uses the same rules in the browser, so files you 
 ```
 python -m unittest
 ```
+
+## Ethical and legal notice
+
+For education and defense only. Analyze only logs, links and data that you own or have permission to use.
+
+## License
+
+[MIT](LICENSE)
