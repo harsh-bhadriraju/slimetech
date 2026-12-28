@@ -6,6 +6,8 @@ Slime mold thickens the tubes that carry food and lets unused tubes shrink.
 Slimetech treats every network connection the same way: regular traffic keeps a
 tube thick, unused tubes fade, and traffic that does not fit raises an alert.
 
+**[Open the live demo](https://harsh-bhadriraju.github.io/slimetech/)**
+
 ## Run it
 
 Needs Python 3.8 or newer. Nothing else to install.
@@ -46,6 +48,8 @@ Output on the included sample, which is simulated traffic with three planted eve
 
 Input is a CSV file with the columns `time,src,dst,port,bytes`.
 
+The live demo (`slimetech.js`) uses the same rules in the browser, so files you open are not uploaded.
+
 ## Limitations
 
 - Prototype, tested only on simulated data. Not ready to protect a real network.
@@ -58,7 +62,7 @@ Input is a CSV file with the columns `time,src,dst,port,bytes`.
 
 - [ ] Convert Wireshark captures into the CSV format
 - [ ] Test on a public intrusion detection dataset and measure false alarms
-- [ ] Draw the network as a graph
+- [ ] Read live traffic
 
 ## Tests
 

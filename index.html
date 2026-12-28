@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slimetech live demo</title><meta name="description" content="A network traffic monitor inspired by slime mold">
+<link rel="stylesheet" href="style.css"><style>
+svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px ui-monospace,Consolas,monospace}
+svg path{stroke:var(--slime);fill:none;stroke-linecap:round;transition:stroke-width .4s}svg path.hot{stroke:var(--high)}svg circle{fill:var(--accent)}
+#alerts{padding-left:20px;margin:0}</style></head><body>
+<header><h1>Slimetech</h1><p>Slime mold thickens the tubes it uses and lets the rest fade. This monitor treats network connections the same way, then flags traffic that does not fit.</p></header>
+<main><section><h2>Run it</h2>
+<p class="note">The sample is simulated office traffic with three planted events. Your own CSV stays in your browser.</p>
+<button id="play">Play sample traffic</button>
+<label for="file">Or open a CSV with the columns time,src,dst,port,bytes</label><input type="file" id="file" accept=".csv,text/csv"></section>
+<section><h2 id="status">Network</h2><div id="net"><p class="note">Press play to grow the network.</p></div></section>
+<section><h2>Alerts</h2><ol id="alerts"></ol><p class="note" id="none">No alerts yet.</p></section></main>
+<footer>Prototype, tested only on simulated data. <a href="https://github.com/harsh-bhadriraju/slimetech">Source code</a> · <a href="https://harsh-bhadriraju.github.io/">Portfolio</a></footer>
+<script src="dom.js"></script><script src="slimetech.js"></script><script src="app.js"></script></body></html>
